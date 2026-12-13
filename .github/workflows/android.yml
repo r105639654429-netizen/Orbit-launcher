@@ -123,15 +123,33 @@ jobs:
 
           local = Path("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/LocalLoginFragment.java")
           source = local.read_text()
-          source = re.sub(r"import static .*hasOnlineProfile;\n\n", "", source)
-          source = re.sub(
-              r"        // This is overkill but meh\n        if .*hasOnlineProfile.*\n.*?        }\n",
-              "",
+          source = re.sub(r"import static .*hasOnlineProfile;\\n", "", source)
+          source, count = re.subn(
+              r"    @Override\\s+public void onViewCreated\\(.*?(?=\\n    /\\*\\* @return)",
+              """    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        mUsernameEditText = view.findViewById(R.id.login_edit_email);
+        view.findViewById(R.id.login_button).setOnClickListener(v -> {
+            if(!checkEditText()) {
+                Context context = v.getContext();
+                Tools.dialog(context, context.getString(R.string.local_login_bad_username_title), context.getString(R.string.local_login_bad_username_text));
+                return;
+            }
+
+            ExtraCore.setValue(ExtraConstants.MOJANG_LOGIN_TODO, new String[]{
+                    mUsernameEditText.getText().toString(), "" });
+
+            Tools.swapFragment(requireActivity(), MainMenuFragment.class, MainMenuFragment.TAG, null);
+        });
+    }
+
+""",
               source,
+              count=1,
               flags=re.S
           )
-          if "hasOnlineProfile()" in source:
-              raise SystemExit("Local account still has an online-profile prerequisite")
+          if count != 1 or "hasOnlineProfile" in source:
+              raise SystemExit("Could not safely enable Amethyst local accounts")
           if "mUsernameValidationPattern" not in source or "MOJANG_LOGIN_TODO" not in source:
               raise SystemExit("Unexpected Amethyst local account implementation")
           local.write_text(source)
