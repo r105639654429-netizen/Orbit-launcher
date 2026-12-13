@@ -25,9 +25,10 @@ Launcher Android em desenvolvimento para Minecraft: Java Edition. Além do prot�
 - Novo alvo de compilação baseado no Fold Craft Launcher, que combina o núcleo HMCL com o backend Amethyst-Android.
 - Fonte upstream fixada no commit `5b503c050b011566ab5d5f9357300365dfcd3874`.
 - Compilação dedicada ARM64, adequada como candidata de teste para celulares Android 64-bit.
-- A compilação altera o nome do aplicativo, o application ID e a descrição da página Sobre para identificar claramente o Orbit como modificação não oficial.
-- O build não inclui os documentos proprietários EULA/Privacidade do FCL; os avisos de copyright e a licença GPL-3.0 são preservados. Não distribuir sem revisar e fornecer os avisos e o código-fonte correspondente.
-- O APK FCL é um candidato de motor completo, mas ainda precisa ser compilado, instalado e testado no Galaxy A05 antes de ser considerado funcional.
+- A compilação aplica o nome Orbit, application ID próprio e uma paleta visual unificada preto-noturno/azul-gelo à interface nativa do FCL.
+- Os documentos originais EULA e Política de Privacidade, seus links e o fluxo de consentimento do FCL são preservados sem bypass.
+- A modificação é identificada como não oficial; os avisos de copyright e a licença GPL-3.0 são mantidos. Não distribuir sem fornecer os avisos e o código-fonte correspondente.
+- O APK FCL é um candidato de motor completo, mas cada build precisa ser compilado, instalado e testado no Galaxy A05 antes de ser considerado funcional.
 
 ## Limitações e próximos passos
 1. Confirmar que o workflow consegue compilar o motor com todos os submódulos, NDK e runtimes necessários.
