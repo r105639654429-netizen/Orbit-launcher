@@ -1,6 +1,6 @@
 # Orbit Launcher
 
-Launcher Android em desenvolvimento para Minecraft: Java Edition, com interface própria e integração planejada sobre um motor Android existente.
+Launcher Android em desenvolvimento para Minecraft: Java Edition. Além do protótipo de interface, o projeto agora testa uma base completa de launcher Android usando Fold Craft Launcher (FCL), com uma identidade Orbit aplicada durante a compilação.
 
 ## Estado atual
 
@@ -21,6 +21,14 @@ Launcher Android em desenvolvimento para Minecraft: Java Edition, com interface 
 - O APK do motor é publicado separadamente como artefato `orbit-launcher-engine-debug`.
 - A interface Compose original e o motor Amethyst ainda são dois APKs/alvos de compilação separados; a integração visual e a passagem de configurações entre eles ainda precisam ser implementadas.
 
+### Motor alternativo — Fold Craft Launcher (FCL)
+- Novo alvo de compilação baseado no Fold Craft Launcher, que combina o núcleo HMCL com o backend Amethyst-Android.
+- Fonte upstream fixada no commit `5b503c050b011566ab5d5f9357300365dfcd3874`.
+- Compilação dedicada ARM64, adequada como candidata de teste para celulares Android 64-bit.
+- A compilação altera o nome do aplicativo, o application ID e a descrição da página Sobre para identificar claramente o Orbit como modificação não oficial.
+- O build não inclui os documentos proprietários EULA/Privacidade do FCL; os avisos de copyright e a licença GPL-3.0 são preservados. Não distribuir sem revisar e fornecer os avisos e o código-fonte correspondente.
+- O APK FCL é um candidato de motor completo, mas ainda precisa ser compilado, instalado e testado no Galaxy A05 antes de ser considerado funcional.
+
 ## Limitações e próximos passos
 1. Confirmar que o workflow consegue compilar o motor com todos os submódulos, NDK e runtimes necessários.
 2. Testar instalação e inicialização do APK do motor em aparelho Android real, incluindo compatibilidade do dispositivo.
@@ -31,11 +39,14 @@ Launcher Android em desenvolvimento para Minecraft: Java Edition, com interface 
 O APK de interface não é um launcher jogável. O APK do motor só será considerado funcional depois de compilado com sucesso e testado em dispositivo real.
 
 ## Build automatizado
-O workflow `.github/workflows/android.yml` gera dois artefatos separados quando os respectivos jobs terminam com sucesso:
+O workflow `.github/workflows/android.yml` gera os seguintes artefatos quando os respectivos jobs terminam com sucesso:
 - `orbit-interface-prototype`: protótipo da interface Orbit.
 - `orbit-launcher-engine-debug`: compilação de depuração do motor Amethyst com identidade de aplicativo Orbit.
+- `orbit-launcher-fcl-arm64-debug`: candidato ARM64 baseado no Fold Craft Launcher, com identidade Orbit.
 
 Acompanhe em: https://github.com/r105639654429-netizen/Orbit-launcher/actions
 
 ## Licenças e créditos
-O motor Amethyst é licenciado sob LGPL-3.0. Atribuição e texto da licença estão em `THIRD_PARTY_NOTICES.md` e `LICENSE-AMETHYST-LGPL-3.0.txt`. Amethyst inclui dependências com licenças próprias; consulte os avisos do projeto upstream antes de redistribuir qualquer build.
+O motor Amethyst é licenciado sob LGPL-3.0. Atribuição e texto da licença estão em `THIRD_PARTY_NOTICES.md` e `LICENSE-AMETHYST-LGPL-3.0.txt`.
+
+O alvo alternativo FCL é licenciado sob GPL-3.0. A licença está em `LICENSE-FCL-GPL-3.0.txt`. O projeto upstream é https://github.com/FCL-Team/FoldCraftLauncher, fixado no commit `5b503c050b011566ab5d5f9357300365dfcd3874`. O FCL incorpora o núcleo HMCL e o backend Amethyst-Android, além de componentes com licenças próprias. Consulte os avisos do upstream e preserve as obrigações de disponibilização do código-fonte ao redistribuir.
