@@ -321,6 +321,107 @@ jobs:
               file.write_text(data)
           PY
 
+      - name: Install the real Orbit home identity into FCL
+        working-directory: engine/FoldCraftLauncher
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          android = "{http://schemas.android.com/apk/res/android}"
+          app = "{http://schemas.android.com/apk/res-auto}"
+          layout = Path("FCL/src/main/res/layout/activity_main.xml")
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          ET.register_namespace("app", "http://schemas.android.com/apk/res-auto")
+          tree = ET.parse(layout)
+          root = tree.getroot()
+
+          # Give the real FCL home content its own space below the Orbit identity bar.
+          pager = root.find(".//*[@android:id='@+id/ui_layout']", {"android": "http://schemas.android.com/apk/res/android"})
+          if pager is None:
+              raise SystemExit("FCL home ViewPager was not found; refusing to create a detached mock screen")
+          pager.set(android + "layout_height", "0dp")
+          pager.set(app + "layout_constraintTop_toBottomOf", "@id/orbit_brand_bar")
+          pager.set(app + "layout_constraintBottom_toBottomOf", "parent")
+          pager.set(android + "layout_marginTop", "8dp")
+
+          if root.find(".//*[@android:id='@+id/orbit_brand_bar']", {"android": "http://schemas.android.com/apk/res/android"}) is None:
+              bar = ET.Element("LinearLayout", {
+                  android + "id": "@+id/orbit_brand_bar",
+                  android + "layout_width": "0dp",
+                  android + "layout_height": "64dp",
+                  android + "layout_marginStart": "10dp",
+                  android + "layout_marginTop": "8dp",
+                  android + "layout_marginEnd": "10dp",
+                  android + "orientation": "horizontal",
+                  android + "gravity": "center_vertical",
+                  android + "paddingStart": "16dp",
+                  android + "paddingEnd": "16dp",
+                  android + "background": "@drawable/orbit_brand_panel",
+                  app + "layout_constraintStart_toEndOf": "@id/left_menu",
+                  app + "layout_constraintEnd_toStartOf": "@id/right_menu",
+                  app + "layout_constraintTop_toTopOf": "parent"
+              })
+              mark = ET.SubElement(bar, "TextView", {
+                  android + "layout_width": "42dp",
+                  android + "layout_height": "wrap_content",
+                  android + "text": "◉",
+                  android + "textColor": "#BDEBFF",
+                  android + "textSize": "29sp",
+                  android + "gravity": "center",
+                  android + "fontFamily": "sans-serif"
+              })
+              words = ET.SubElement(bar, "LinearLayout", {
+                  android + "layout_width": "0dp",
+                  android + "layout_height": "wrap_content",
+                  android + "layout_weight": "1",
+                  android + "orientation": "vertical",
+                  android + "paddingStart": "10dp"
+              })
+              ET.SubElement(words, "TextView", {
+                  android + "layout_width": "wrap_content",
+                  android + "layout_height": "wrap_content",
+                  android + "text": "ORBIT",
+                  android + "textColor": "#EAF6FF",
+                  android + "textSize": "18sp",
+                  android + "letterSpacing": "0.22",
+                  android + "fontFamily": "sans-serif-black"
+              })
+              ET.SubElement(words, "TextView", {
+                  android + "layout_width": "wrap_content",
+                  android + "layout_height": "wrap_content",
+                  android + "text": "JAVA EDITION  •  MOBILE",
+                  android + "textColor": "#8FAFC4",
+                  android + "textSize": "9sp",
+                  android + "letterSpacing": "0.12"
+              })
+              ET.SubElement(bar, "TextView", {
+                  android + "layout_width": "wrap_content",
+                  android + "layout_height": "wrap_content",
+                  android + "text": "星  ONLINE",
+                  android + "textColor": "#BDEBFF",
+                  android + "textSize": "9sp",
+                  android + "letterSpacing": "0.06",
+                  android + "padding": "8dp",
+                  android + "background": "#1F72CFFF"
+              })
+              # Keep the original game menus and controls; this is a branded header, not a replacement launcher.
+              root.append(bar)
+
+          tree.write(layout, encoding="utf-8", xml_declaration=True)
+
+          panel = Path("FCL/src/main/res/drawable/orbit_brand_panel.xml")
+          panel.parent.mkdir(parents=True, exist_ok=True)
+          panel.write_text("""<?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <corners android:radius="18dp"/>
+              <gradient android:angle="0" android:startColor="#E6101B2A" android:centerColor="#E6172B40" android:endColor="#E6101B2A"/>
+              <stroke android:width="1dp" android:color="#6672CFFF"/>
+          </shape>
+          """)
+          print("Orbit header installed in the actual FCL home layout.")
+          PY
+
       - name: Build Orbit FCL-based launcher
         working-directory: engine/FoldCraftLauncher
         run: |
