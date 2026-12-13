@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,6 +59,13 @@ private fun OrbitApp() {
 
 @Composable
 private fun OrbitHome(selectedVersion: String, onOpenVersions: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var installing by remember { mutableStateOf(false) }
+    var progress by remember { mutableFloatStateOf(0f) }
+    var status by remember { mutableStateOf("O instalador prepara somente o arquivo client do Minecraft.") }
+    var statusIsError by remember { mutableStateOf(false) }
+
     Surface(Modifier.fillMaxSize(), color = OrbitBackground) {
         Column(
             Modifier.fillMaxSize().padding(22.dp),
@@ -74,7 +82,7 @@ private fun OrbitHome(selectedVersion: String, onOpenVersions: () -> Unit) {
                     Text("JAVA EDITION LAUNCHER", color = OrbitMuted,
                         fontSize = 10.sp, letterSpacing = 2.sp)
                 }
-                Text("v0.2.0", color = OrbitMuted, fontSize = 11.sp)
+                Text("v0.3.0", color = OrbitMuted, fontSize = 11.sp)
             }
 
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -94,27 +102,77 @@ private fun OrbitHome(selectedVersion: String, onOpenVersions: () -> Unit) {
                     OutlinedButton(
                         onClick = onOpenVersions,
                         modifier = Modifier.fillMaxWidth(),
+                        enabled = !installing,
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = OrbitIce)
                     ) { Text("ESCOLHER VERSÃO") }
                 }
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(16.dp))
                 Button(
-                    onClick = { },
+                    onClick = {
+                        scope.launch {
+                            installing = true
+                            progress = 0f
+                            statusIsError = false
+                            status = "Obtendo metadados oficiais..."
+                            try {
+                                val version = MojangVersionRepository.fetchVersions()
+                                    .firstOrNull { it.id == selectedVersion }
+                                    ?: throw IllegalStateException("Versão não encontrada no manifesto oficial.")
+                                val result = MinecraftVersionInstaller.install(
+                                    version = version,
+                                    appFilesDir = context.filesDir
+                                ) { downloaded, total ->
+                                    if (total > 0L) {
+                                        progress = (downloaded.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+                                        status = "Baixando arquivo client: ${(progress * 100).toInt()}%"
+                                    } else {
+                                        status = "Baixando arquivo client..."
+                                    }
+                                }
+                                progress = 1f
+                                status = "Arquivo client de ${result.versionId} baixado e verificado."
+                            } catch (error: Exception) {
+                                statusIsError = true
+                                status = error.message ?: "Não foi possível baixar esta versão."
+                            } finally {
+                                installing = false
+                            }
+                        }
+                    },
+                    enabled = !installing,
                     modifier = Modifier.fillMaxWidth().height(58.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = OrbitIce, contentColor = Color(0xFF07111B)
                     )
                 ) {
-                    Text("JOGAR", fontSize = 17.sp, fontWeight = FontWeight.Black,
-                        letterSpacing = 3.sp)
+                    Text(if (installing) "BAIXANDO..." else "BAIXAR VERSÃO",
+                        fontSize = 16.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                 }
+                if (installing) {
+                    Spacer(Modifier.height(12.dp))
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.fillMaxWidth(),
+                        color = OrbitIce,
+                        trackColor = OrbitPanel
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                Text(status, color = if (statusIsError) Color(0xFFFF8A8A) else OrbitMuted,
+                    fontSize = 11.sp)
                 Spacer(Modifier.height(12.dp))
-                Text("A execução do Minecraft será conectada ao mecanismo Android.",
-                    color = OrbitMuted, fontSize = 11.sp)
+                OutlinedButton(
+                    onClick = { },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = false
+                ) { Text("JOGAR — EM DESENVOLVIMENTO") }
+                Spacer(Modifier.height(8.dp))
+                Text("O JAR baixado ainda não é suficiente para iniciar o jogo.",
+                    color = OrbitMuted, fontSize = 10.sp)
             }
 
-            Text("ORBIT LAUNCHER  •  v0.2.0", color = OrbitMuted, fontSize = 10.sp,
+            Text("ORBIT LAUNCHER  •  v0.3.0", color = OrbitMuted, fontSize = 10.sp,
                 modifier = Modifier.align(Alignment.CenterHorizontally))
         }
     }
