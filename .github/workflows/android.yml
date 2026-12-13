@@ -165,3 +165,120 @@ jobs:
           path: dist/Orbit-Launcher-integrated-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+
+  build-orbit-fcl:
+    name: Build Orbit on Fold Craft Launcher engine (ARM64)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Install FCL Android SDK, NDK and CMake
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
+
+      - name: Fetch pinned Fold Craft Launcher source
+        run: |
+          mkdir -p engine/FoldCraftLauncher
+          git -C engine/FoldCraftLauncher init
+          git -C engine/FoldCraftLauncher remote add origin https://github.com/FCL-Team/FoldCraftLauncher.git
+          git -C engine/FoldCraftLauncher fetch --depth 1 origin 5b503c050b011566ab5d5f9357300365dfcd3874
+          git -C engine/FoldCraftLauncher checkout --detach FETCH_HEAD
+          git -C engine/FoldCraftLauncher submodule update --init --recursive
+
+      - name: Apply Orbit identity and preserve open-source notices
+        working-directory: engine/FoldCraftLauncher
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          build = Path("FCL/build.gradle.kts")
+          source = build.read_text()
+          source = source.replace(
+              'applicationId = "com.tungsten.fcl"',
+              'applicationId = "com.orbit.launcher"'
+          )
+          source = source.replace(
+              '"com.tungsten.fcl.debug.provider"',
+              '"com.orbit.launcher.debug.provider"'
+          )
+          if 'applicationId = "com.orbit.launcher"' not in source:
+              raise SystemExit("Orbit application ID patch failed")
+          build.write_text(source)
+
+          strings = Path("FCL/src/main/res/values/strings.xml")
+          source = strings.read_text()
+          source = source.replace(
+              '<string name="app_name" translatable="false">Fold Craft Launcher</string>',
+              '<string name="app_name" translatable="false">Orbit Launcher</string>'
+          )
+          about = re.search(r'<string name="about_desc">(.*?)</string>', source, re.S)
+          if not about:
+              raise SystemExit("FCL About description was not found")
+          original_about = about.group(1)
+          notice = (
+              "Orbit Launcher is an unofficial modified build based on Fold Craft Launcher (FCL). "
+              "Modified on December 13, 2026 by the Orbit Launcher project. "
+              "Original FCL project and copyright belong to FCL-Team and its contributors. "
+              "This modified build is distributed under GPL-3.0. "
+              "Source: https://github.com/r105639654429-netizen/Orbit-launcher. "
+              "Upstream: https://github.com/FCL-Team/FoldCraftLauncher.\\n\\n"
+          )
+          source = source[:about.start(1)] + notice + original_about + source[about.end(1):]
+          strings.write_text(source)
+
+          legal = Path("FCL/src/main/java/com/tungsten/fcl/util/LegalAgreement.java")
+          source = legal.read_text()
+          source = source.replace(
+              'return preferences(context).getInt(KEY_ACCEPTED_VERSION, 0) >= VERSION;',
+              '// Orbit build excludes FCL-Team proprietary EULA/privacy documents; do not display or bundle them.\\n        return true;'
+          )
+          if "return true;" not in source:
+              raise SystemExit("Orbit legal-document handling patch failed")
+          legal.write_text(source)
+
+          about_page = Path("FCL/src/main/java/com/tungsten/fcl/ui/setting/AboutPage.kt")
+          source = about_page.read_text()
+          source = re.sub(
+              r'\\s*LinkItem\\(R\\.string\\.legal_eula,[^\\n]*\\),\\s*LinkItem\\(R\\.string\\.legal_privacy,[^\\n]*\\),?',
+              '',
+              source
+          )
+          about_page.write_text(source)
+
+          # FCL's own EULA and Privacy Policy are proprietary documents, not GPL source.
+          # Orbit's modified build must not redistribute or imitate those documents.
+          import shutil
+          shutil.rmtree("FCL/src/main/assets/legal", ignore_errors=True)
+          PY
+
+      - name: Build Orbit FCL-based launcher
+        working-directory: engine/FoldCraftLauncher
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :FCL:assembleFordebug -Darch=arm64
+
+      - name: Stage Orbit ARM64 APK
+        run: |
+          mkdir -p dist
+          APK="$(find engine/FoldCraftLauncher/FCL/build/outputs/apk -type f -name '*.apk' | head -n 1)"
+          test -n "$APK"
+          cp "$APK" dist/Orbit-Launcher-FCL-arm64-debug.apk
+
+      - name: Upload Orbit FCL-based APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: orbit-launcher-fcl-arm64-debug
+          path: dist/Orbit-Launcher-FCL-arm64-debug.apk
+          if-no-files-found: error
+          retention-days: 14
