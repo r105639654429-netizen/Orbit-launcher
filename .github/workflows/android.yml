@@ -63,7 +63,7 @@ jobs:
           packages: platform-tools
 
       - name: Install Android SDK, Build Tools and NDK
-        run: sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;27.3.13750724"
+        run: sdkmanager --channel=3 "platforms;android-37" "build-tools;36.0.0" "ndk;27.3.13750724"
 
       - name: Fetch pinned Amethyst engine and submodules
         run: |
