@@ -20,7 +20,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
@@ -48,7 +48,7 @@ jobs:
 
   build-orbit-engine:
     name: Build Orbit with Amethyst Java engine
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 90
     steps:
       - name: Set up JDK 17
@@ -63,7 +63,7 @@ jobs:
           packages: platform-tools
 
       - name: Install Android SDK, Build Tools and NDK
-        run: sdkmanager --channel=3 "platforms;android-37" "build-tools;36.0.0" "ndk;27.3.13750724"
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.3.13750724"
 
       - name: Fetch pinned Amethyst engine and submodules
         run: |
@@ -74,9 +74,10 @@ jobs:
           git -C engine/Amethyst-Android checkout --detach FETCH_HEAD
           git -C engine/Amethyst-Android submodule update --init --recursive
 
-      - name: Apply Orbit application identity
+      - name: Apply Orbit application identity and available SDK level
         working-directory: engine/Amethyst-Android
         run: |
+          sed -i "s/compileSdk = 37/compileSdk = 36/" app_pojavlauncher/build.gradle
           python3 - <<'PY'
           from pathlib import Path
           path = Path("app_pojavlauncher/build.gradle")
