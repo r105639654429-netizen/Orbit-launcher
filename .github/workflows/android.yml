@@ -272,29 +272,53 @@ jobs:
           source = source[:about.start(1)] + notice + original_about + source[about.end(1):]
           strings.write_text(source)
 
-          legal = Path("FCL/src/main/java/com/tungsten/fcl/util/LegalAgreement.java")
-          source = legal.read_text()
-          source = source.replace(
-              'return preferences(context).getInt(KEY_ACCEPTED_VERSION, 0) >= VERSION;',
-              '// Orbit build excludes FCL-Team proprietary EULA/privacy documents; do not display or bundle them.' + chr(10) + '        return true;'
-          )
-          if "return true;" not in source:
-              raise SystemExit("Orbit legal-document handling patch failed")
-          legal.write_text(source)
+          # Preserve FCL-Team's original EULA, Privacy Policy, links and consent flow.
+          # Apply a consistent Orbit ice-blue / midnight palette across the native FCL UI.
+          palette = {
+              "FCL/src/main/res/values/colors.xml": {
+                  "#7797CF": "#BDEBFF",
+                  "#4E77C1": "#72CFFF",
+                  "#40F4F4F4": "#E6111B2A",
+                  "#80F4F4F4": "#E61A2A3D",
+                  "#FFFFFF</color>": "#111B2B</color>",
+                  "#0E0E0E": "#EAF6FF",
+                  "#F4F4F4</color>": "#111B2B</color>",
+              },
+              "FCL/src/main/res/values-night/colors.xml": {
+                  "#FFFFFF": "#EAF6FF",
+                  "#232323": "#111B2B",
+              },
+          }
+          for filename, replacements in palette.items():
+              file = Path(filename)
+              data = file.read_text()
+              for old, new in replacements.items():
+                  data = data.replace(old, new)
+              file.write_text(data)
 
-          about_page = Path("FCL/src/main/java/com/tungsten/fcl/ui/setting/AboutPage.kt")
-          source = about_page.read_text()
-          source = re.sub(
-              r'\s*LinkItem\(R\.string\.legal_eula,[^\n]*\),\s*LinkItem\(R\.string\.legal_privacy,[^\n]*\),?',
-              '',
-              source
-          )
-          about_page.write_text(source)
-
-          # FCL's own EULA and Privacy Policy are proprietary documents, not GPL source.
-          # Orbit's modified build must not redistribute or imitate those documents.
-          import shutil
-          shutil.rmtree("FCL/src/main/assets/legal", ignore_errors=True)
+          for filename in (
+              "FCL/src/main/res/values/themes.xml",
+              "FCL/src/main/res/values-night/themes.xml",
+          ):
+              file = Path(filename)
+              data = file.read_text()
+              data = data.replace(
+                  '<item name="colorOnPrimary">@color/default_theme_color</item>',
+                  '<item name="colorOnPrimary">#07111B</item>'
+              )
+              data = data.replace(
+                  '<item name="colorOnSecondary">@color/default_theme_color</item>',
+                  '<item name="colorOnSecondary">#07111B</item>'
+              )
+              data = data.replace(
+                  '<item name="android:statusBarColor">@color/default_theme_color</item>',
+                  '<item name="android:statusBarColor">#080D16</item>'
+              )
+              data = data.replace(
+                  '<item name="windowSplashScreenBackground">@color/white</item>',
+                  '<item name="windowSplashScreenBackground">#080D16</item>'
+              )
+              file.write_text(data)
           PY
 
       - name: Build Orbit FCL-based launcher
