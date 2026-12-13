@@ -244,8 +244,7 @@ jobs:
           source = legal.read_text()
           source = source.replace(
               'return preferences(context).getInt(KEY_ACCEPTED_VERSION, 0) >= VERSION;',
-              '// Orbit build excludes FCL-Team proprietary EULA/privacy documents; do not display or bundle them.
-        return true;'
+              '// Orbit build excludes FCL-Team proprietary EULA/privacy documents; do not display or bundle them.' + chr(10) + '        return true;'
           )
           if "return true;" not in source:
               raise SystemExit("Orbit legal-document handling patch failed")
