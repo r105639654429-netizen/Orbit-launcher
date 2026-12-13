@@ -2,29 +2,30 @@
 
 Launcher Android em desenvolvimento para Minecraft: Java Edition.
 
-## Estado atual — v0.3.0
+## Estado atual — v0.4.0
 - Aplicativo Android nativo em Kotlin e Jetpack Compose.
 - Interface inicial em preto e azul-gelo.
-- Consulta do manifesto oficial de versões do Minecraft.
-- Lista dinâmica e seleção de versões.
-- Download do arquivo client JAR da versão escolhida.
-- Verificação SHA-1 do JAR antes de concluir a instalação.
-- Metadados da versão e JAR salvos no armazenamento privado do aplicativo em `files/minecraft/versions/<versão>/`.
+- Consulta do manifesto oficial e seleção de versões.
+- Download do client JAR e verificação SHA-1.
+- Download dos arquivos de bibliotecas declarados como artefatos no manifesto.
+- Download do índice de assets e dos objetos de recursos.
+- Arquivos salvos no armazenamento privado do aplicativo em `files/minecraft/`.
+- Workflow do GitHub Actions configurado para compilar um APK debug e publicar o APK como artefato da execução.
 
 ## Limitações importantes
-O instalador atual baixa somente o arquivo client JAR e os metadados da versão. Isso **não é uma instalação completa** do Minecraft: ainda faltam bibliotecas, assets, natives, runtime Java compatível com Android, autenticação Microsoft e integração com um mecanismo de execução. O botão de jogar permanece desativado até essas partes serem implementadas e testadas.
+Esta etapa prepara o JAR, as bibliotecas de artefato e os assets. Ainda não implementa a avaliação completa das regras de plataforma das bibliotecas, download/extração dos natives, construção integral dos argumentos JVM e do classpath, runtime Java Android, autenticação Microsoft ou integração com um mecanismo gráfico de execução. Portanto, o botão JOGAR continua desativado: os arquivos baixados ainda não formam uma instalação executável completa.
 
-A lista do manifesto não garante que todas as versões sejam executáveis no Android.
+A lista do manifesto também não garante que toda versão histórica ou snapshot seja compatível com Android.
 
-## Próximas etapas
-1. Resolver e baixar bibliotecas e assets exigidos por cada versão.
-2. Preparar runtimes Java e arquivos nativos compatíveis com Android/arquitetura do aparelho.
-3. Integrar um mecanismo Android compatível e licenciado para executar Minecraft Java.
-4. Implementar autenticação Microsoft segura e gerenciamento de instâncias/mods/loaders.
+## Próximas etapas técnicas
+1. Avaliar regras de bibliotecas por sistema operacional/arquitetura e resolver classifiers natives.
+2. Extrair natives de forma segura e montar classpath e argumentos por versão.
+3. Integrar runtime Java Android e backend gráfico/entrada compatível.
+4. Integrar um launcher Android existente, mantendo créditos e licenças.
+5. Implementar autenticação Microsoft segura e testar em aparelhos reais.
 
+## Build automatizado
+O workflow `.github/workflows/android.yml` compila `:app:assembleDebug` com JDK 17 e Android SDK 35. O APK, quando o workflow concluir com sucesso, fica disponível nos artefatos da execução do GitHub Actions.
+
+## Licenças
 Qualquer integração com Amethyst/PojavLauncher deverá preservar os créditos e cumprir as licenças aplicáveis, incluindo LGPL-3.0 quando pertinente.
-
-## Requisitos de desenvolvimento
-- Android SDK 35
-- JDK 17
-- Android Gradle Plugin 8.7.3
