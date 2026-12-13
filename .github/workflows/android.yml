@@ -146,6 +146,23 @@ jobs:
           select.write_text(source)
           PY
 
+      - name: Allow local accounts to download Minecraft versions when online
+        working-directory: engine/Amethyst-Android
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/tasks/MinecraftDownloader.java")
+          source = path.read_text()
+          old = "if(isLocalProfile || !isOnline) {"
+          new = "if(!isOnline) {"
+          if old not in source:
+              raise SystemExit("Expected local-account download guard was not found")
+          source = source.replace(old, new, 1)
+          if new not in source:
+              raise SystemExit("Local-account download patch was not applied")
+          path.write_text(source)
+          PY
+
       - name: Add the Orbit welcome screen to the Amethyst engine
         working-directory: engine/Amethyst-Android
         run: |
