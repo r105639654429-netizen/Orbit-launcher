@@ -124,28 +124,9 @@ jobs:
           local = Path("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/LocalLoginFragment.java")
           source = local.read_text()
           source = "\\n".join(line for line in source.splitlines() if "import static net.kdt.pojavlaunch.Tools.hasOnlineProfile;" not in line) + "\\n"
-          method_start = source.index("    @Override")
-          method_end = source.index("    /** @return", method_start)
-          replacement = """    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        mUsernameEditText = view.findViewById(R.id.login_edit_email);
-        view.findViewById(R.id.login_button).setOnClickListener(v -> {
-            if(!checkEditText()) {
-                Context context = v.getContext();
-                Tools.dialog(context, context.getString(R.string.local_login_bad_username_title), context.getString(R.string.local_login_bad_username_text));
-                return;
-            }
-
-            ExtraCore.setValue(ExtraConstants.MOJANG_LOGIN_TODO, new String[]{
-                    mUsernameEditText.getText().toString(), "" });
-
-            Tools.swapFragment(requireActivity(), MainMenuFragment.class, MainMenuFragment.TAG, null);
-        });
-    }
-
-
-"""
-          source = source[:method_start] + replacement + source[method_end:]
+          guard_start = source.index("        // This is overkill but meh")
+          guard_end = source.index("        mUsernameEditText =", guard_start)
+          source = source[:guard_start] + source[guard_end:]
           if "hasOnlineProfile" in source:
               raise SystemExit("Could not safely enable Amethyst local accounts")
           if "mUsernameValidationPattern" not in source or "MOJANG_LOGIN_TODO" not in source:
