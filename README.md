@@ -1,31 +1,41 @@
 # Orbit Launcher
 
-Launcher Android em desenvolvimento para Minecraft: Java Edition.
+Launcher Android em desenvolvimento para Minecraft: Java Edition, com interface própria e integração planejada sobre um motor Android existente.
 
-## Estado atual — v0.4.0
+## Estado atual
+
+### Interface Orbit — protótipo
 - Aplicativo Android nativo em Kotlin e Jetpack Compose.
 - Interface inicial em preto e azul-gelo.
 - Consulta do manifesto oficial e seleção de versões.
 - Download do client JAR e verificação SHA-1.
-- Download dos arquivos de bibliotecas declarados como artefatos no manifesto.
-- Download do índice de assets e dos objetos de recursos.
-- Arquivos salvos no armazenamento privado do aplicativo em `files/minecraft/`.
-- Workflow do GitHub Actions configurado para compilar um APK debug e publicar o APK como artefato da execução.
+- Download de bibliotecas de artefato e assets.
+- Arquivos salvos no armazenamento privado do aplicativo.
+- O botão JOGAR permanece desativado nesta interface: ela ainda não chama o motor Java.
 
-## Limitações importantes
-Esta etapa prepara o JAR, as bibliotecas de artefato e os assets. Ainda não implementa a avaliação completa das regras de plataforma das bibliotecas, download/extração dos natives, construção integral dos argumentos JVM e do classpath, runtime Java Android, autenticação Microsoft ou integração com um mecanismo gráfico de execução. Portanto, o botão JOGAR continua desativado: os arquivos baixados ainda não formam uma instalação executável completa.
+### Motor Android — integração Amethyst
+- O workflow também prepara uma compilação do Amethyst-Android, projeto baseado em PojavLauncher.
+- Fonte upstream fixada no commit `9423d6054115767b56de7ed0b83ed18fc1eba3c2`.
+- O build baixa os submódulos upstream e usa o Gradle Wrapper do próprio Amethyst.
+- O build aplica a identidade de aplicativo Orbit (nome e application ID) no ambiente de compilação.
+- O APK do motor é publicado separadamente como artefato `orbit-launcher-engine-debug`.
+- A interface Compose original e o motor Amethyst ainda são dois APKs/alvos de compilação separados; a integração visual e a passagem de configurações entre eles ainda precisam ser implementadas.
 
-A lista do manifesto também não garante que toda versão histórica ou snapshot seja compatível com Android.
+## Limitações e próximos passos
+1. Confirmar que o workflow consegue compilar o motor com todos os submódulos, NDK e runtimes necessários.
+2. Testar instalação e inicialização do APK do motor em aparelho Android real, incluindo compatibilidade do dispositivo.
+3. Integrar a interface Orbit ao motor sem duplicar downloads ou configurações.
+4. Adaptar identidade visual, ícone, telas de versão, configurações e experiência de instalação.
+5. Preservar autenticação segura, dados do usuário e compatibilidade com as licenças de cada componente.
 
-## Próximas etapas técnicas
-1. Avaliar regras de bibliotecas por sistema operacional/arquitetura e resolver classifiers natives.
-2. Extrair natives de forma segura e montar classpath e argumentos por versão.
-3. Integrar runtime Java Android e backend gráfico/entrada compatível.
-4. Integrar um launcher Android existente, mantendo créditos e licenças.
-5. Implementar autenticação Microsoft segura e testar em aparelhos reais.
+O APK de interface não é um launcher jogável. O APK do motor só será considerado funcional depois de compilado com sucesso e testado em dispositivo real.
 
 ## Build automatizado
-O workflow `.github/workflows/android.yml` compila `:app:assembleDebug` com JDK 17 e Android SDK 35. O APK, quando o workflow concluir com sucesso, fica disponível nos artefatos da execução do GitHub Actions.
+O workflow `.github/workflows/android.yml` gera dois artefatos separados quando os respectivos jobs terminam com sucesso:
+- `orbit-interface-prototype`: protótipo da interface Orbit.
+- `orbit-launcher-engine-debug`: compilação de depuração do motor Amethyst com identidade de aplicativo Orbit.
 
-## Licenças
-Qualquer integração com Amethyst/PojavLauncher deverá preservar os créditos e cumprir as licenças aplicáveis, incluindo LGPL-3.0 quando pertinente.
+Acompanhe em: https://github.com/r105639654429-netizen/Orbit-launcher/actions
+
+## Licenças e créditos
+O motor Amethyst é licenciado sob LGPL-3.0. Atribuição e texto da licença estão em `THIRD_PARTY_NOTICES.md` e `LICENSE-AMETHYST-LGPL-3.0.txt`. Amethyst inclui dependências com licenças próprias; consulte os avisos do projeto upstream antes de redistribuir qualquer build.
