@@ -172,6 +172,9 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 120
     steps:
+      - name: Checkout Orbit notices and build metadata
+        uses: actions/checkout@v4
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -274,11 +277,14 @@ jobs:
           APK="$(find engine/FoldCraftLauncher/FCL/build/outputs/apk -type f -name '*.apk' | head -n 1)"
           test -n "$APK"
           cp "$APK" dist/Orbit-Launcher-FCL-arm64-debug.apk
+          cp "$GITHUB_WORKSPACE/LICENSE-FCL-GPL-3.0.txt" dist/
+          cp "$GITHUB_WORKSPACE/THIRD_PARTY_NOTICES.md" dist/
+          cp "$GITHUB_WORKSPACE/README.md" dist/
 
       - name: Upload Orbit FCL-based APK
         uses: actions/upload-artifact@v4
         with:
           name: orbit-launcher-fcl-arm64-debug
-          path: dist/Orbit-Launcher-FCL-arm64-debug.apk
+          path: dist/*
           if-no-files-found: error
           retention-days: 14
