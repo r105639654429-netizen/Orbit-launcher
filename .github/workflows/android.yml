@@ -122,9 +122,9 @@ jobs:
 
           local = Path("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/LocalLoginFragment.java")
           source = local.read_text()
-          source = source.replace("import static net.kdt.pojavlaunch.Tools.hasOnlineProfile;\\n\\n", "")
+          source = source.replace("import static net.kdt.pojavlaunch.Tools.hasOnlineProfile;\n\n", "")
           source = source.replace(
-              "        // This is overkill but meh\\n        if (!hasOnlineProfile()){\\n            Tools.swapFragment(requireActivity(), MainMenuFragment.class, MainMenuFragment.TAG, null);\\n        }\\n",
+              "        // This is overkill but meh\n        if (!hasOnlineProfile()){\n            Tools.swapFragment(requireActivity(), MainMenuFragment.class, MainMenuFragment.TAG, null);\n        }\n",
               ""
           )
           if "hasOnlineProfile()" in source:
@@ -135,7 +135,7 @@ jobs:
 
           select = Path("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/SelectAuthFragment.java")
           source = select.read_text()
-          source = source.replace("import static net.kdt.pojavlaunch.Tools.hasNoOnlineProfileDialog;\\n\\n", "")
+          source = source.replace("import static net.kdt.pojavlaunch.Tools.hasNoOnlineProfileDialog;\n\n", "")
           source = source.replace(
               "        mLocalButton.setOnClickListener(v -> hasNoOnlineProfileDialog(requireActivity(), () -> Tools.swapFragment(requireActivity(), LocalLoginFragment.class, LocalLoginFragment.TAG, null)));",
               "        mLocalButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), LocalLoginFragment.class, LocalLoginFragment.TAG, null));"
