@@ -123,9 +123,9 @@ jobs:
 
           local = Path("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/LocalLoginFragment.java")
           source = local.read_text()
-          source = re.sub(r"import static .*hasOnlineProfile;\\n\\n", "", source)
+          source = re.sub(r"import static .*hasOnlineProfile;\n\n", "", source)
           source = re.sub(
-              r"        // This is overkill but meh\\n        if .*hasOnlineProfile.*\\n.*?        }\\n",
+              r"        // This is overkill but meh\n        if .*hasOnlineProfile.*\n.*?        }\n",
               "",
               source,
               flags=re.S
@@ -138,10 +138,10 @@ jobs:
 
           select = Path("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/SelectAuthFragment.java")
           source = select.read_text()
-          source = re.sub(r"import static .*hasNoOnlineProfileDialog;\\n\\n", "", source)
+          source = re.sub(r"import static .*hasNoOnlineProfileDialog;\n\n", "", source)
           source = re.sub(
-              r"        mLocalButton.setOnClickListener.*hasNoOnlineProfileDialog.*\\n",
-              "        mLocalButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), LocalLoginFragment.class, LocalLoginFragment.TAG, null));\\n",
+              r"        mLocalButton.setOnClickListener.*hasNoOnlineProfileDialog.*\n",
+              "        mLocalButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), LocalLoginFragment.class, LocalLoginFragment.TAG, null));\n",
               source
           )
           if "hasNoOnlineProfileDialog" in source:
