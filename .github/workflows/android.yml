@@ -123,7 +123,7 @@ jobs:
 
           local = Path("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/LocalLoginFragment.java")
           source = local.read_text()
-          source = "\\n".join(line for line in source.splitlines() if "import static net.kdt.pojavlaunch.Tools.hasOnlineProfile;" not in line) + "\\n"
+          source = source.replace("import static net.kdt.pojavlaunch.Tools.hasOnlineProfile;", "")
           guard_start = source.index("        // This is overkill but meh")
           guard_end = source.index("        mUsernameEditText =", guard_start)
           source = source[:guard_start] + source[guard_end:]
