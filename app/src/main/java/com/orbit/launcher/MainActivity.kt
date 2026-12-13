@@ -82,7 +82,7 @@ private fun OrbitHome(selectedVersion: String, onOpenVersions: () -> Unit) {
                     Text("JAVA EDITION LAUNCHER", color = OrbitMuted,
                         fontSize = 10.sp, letterSpacing = 2.sp)
                 }
-                Text("v0.3.0", color = OrbitMuted, fontSize = 11.sp)
+                Text("v0.4.0", color = OrbitMuted, fontSize = 11.sp)
             }
 
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -180,7 +180,7 @@ private fun OrbitHome(selectedVersion: String, onOpenVersions: () -> Unit) {
                     color = OrbitMuted, fontSize = 10.sp)
             }
 
-            Text("ORBIT LAUNCHER  •  v0.3.0", color = OrbitMuted, fontSize = 10.sp,
+            Text("ORBIT LAUNCHER  •  v0.4.0", color = OrbitMuted, fontSize = 10.sp,
                 modifier = Modifier.align(Alignment.CenterHorizontally))
         }
     }
