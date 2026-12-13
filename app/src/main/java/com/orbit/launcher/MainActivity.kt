@@ -123,14 +123,22 @@ private fun OrbitHome(selectedVersion: String, onOpenVersions: () -> Unit) {
                                     appFilesDir = context.filesDir
                                 ) { downloaded, total ->
                                     if (total > 0L) {
-                                        progress = (downloaded.toFloat() / total.toFloat()).coerceIn(0f, 1f)
-                                        status = "Baixando arquivo client: ${(progress * 100).toInt()}%"
+                                        progress = (downloaded.toFloat() / total.toFloat()).coerceIn(0f, 1f) * 0.25f
+                                        status = "Baixando arquivo principal: ${(progress * 4 * 100).toInt()}%"
                                     } else {
-                                        status = "Baixando arquivo client..."
+                                        status = "Baixando arquivo principal..."
                                     }
                                 }
+                                status = "Baixando bibliotecas e assets..."
+                                MinecraftGameFilesInstaller.installLibrariesAndAssets(
+                                    metadataFile = result.metadataFile,
+                                    appFilesDir = context.filesDir
+                                ) { stage, completed, total ->
+                                    progress = 0.25f + (completed.toFloat() / total.coerceAtLeast(1)) * 0.75f
+                                    status = "$stage: $completed/$total"
+                                }
                                 progress = 1f
-                                status = "Arquivo client de ${result.versionId} baixado e verificado."
+                                status = "Arquivos principais, bibliotecas e assets de ${result.versionId} preparados."
                             } catch (error: Exception) {
                                 statusIsError = true
                                 status = error.message ?: "Não foi possível baixar esta versão."
