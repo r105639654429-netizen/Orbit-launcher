@@ -155,42 +155,29 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
 
           base = Path("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments")
           profile_types = base / "ProfileTypeSelectFragment.java"
           source = profile_types.read_text()
-          old = """    private void tryInstall(Class<? extends Fragment> fragmentClass, String tag){
-                  if(!hasOnlineProfile()){
-                      hasNoOnlineProfileDialog(requireActivity());
-                  } else {
-                      Tools.swapFragment(requireActivity(), fragmentClass, tag, null);
-                  }
-              }"""
-          new = """    private void tryInstall(Class<? extends Fragment> fragmentClass, String tag){
-                  Tools.swapFragment(requireActivity(), fragmentClass, tag, null);
-              }"""
-          if old not in source:
+          source, count = re.subn(
+              r"    private void tryInstall\\(Class<\\? extends Fragment> fragmentClass, String tag\\)\\s*\\{.*?\\n    \\}",
+              "    private void tryInstall(Class<? extends Fragment> fragmentClass, String tag){\\n        Tools.swapFragment(requireActivity(), fragmentClass, tag, null);\\n    }",
+              source, count=1, flags=re.S
+          )
+          if count != 1:
               raise SystemExit("Offline account mod-loader restriction was not found in ProfileTypeSelectFragment")
-          source = source.replace(old, new, 1)
           profile_types.write_text(source)
 
           main_menu = base / "MainMenuFragment.java"
           source = main_menu.read_text()
-          old = """        if (hasOnlineProfile()) {
-                  mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation(false));
-                  mInstallJarButton.setOnLongClickListener(v -> {
-                      runInstallerWithConfirmation(true);
-                      return true;
-                  });
-              } else mInstallJarButton.setOnClickListener(v -> hasNoOnlineProfileDialog(requireActivity()));"""
-          new = """        mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation(false));
-              mInstallJarButton.setOnLongClickListener(v -> {
-                  runInstallerWithConfirmation(true);
-                  return true;
-              });"""
-          if old not in source:
+          source, count = re.subn(
+              r"        if \\(hasOnlineProfile\\) \\{.*?\\} else mInstallJarButton\\.setOnClickListener\\(v -> hasNoOnlineProfileDialog\\(requireActivity\\(\\)\\)\\);",
+              "        mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation(false));\\n        mInstallJarButton.setOnLongClickListener(v -> {\\n            runInstallerWithConfirmation(true);\\n            return true;\\n        });",
+              source, count=1, flags=re.S
+          )
+          if count != 1:
               raise SystemExit("Offline account JAR-installer restriction was not found in MainMenuFragment")
-          source = source.replace(old, new, 1)
           main_menu.write_text(source)
           PY
 
