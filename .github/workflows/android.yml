@@ -379,15 +379,31 @@ jobs:
                   app + "layout_constraintEnd_toStartOf": "@id/right_menu",
                   app + "layout_constraintTop_toTopOf": "parent"
               })
-              mark = ET.SubElement(bar, "TextView", {
+              mark = ET.SubElement(bar, "ImageView", {
                   android + "layout_width": "42dp",
-                  android + "layout_height": "wrap_content",
-                  android + "text": "◉",
-                  android + "textColor": "#BDEBFF",
-                  android + "textSize": "29sp",
-                  android + "gravity": "center",
-                  android + "fontFamily": "sans-serif"
+                  android + "layout_height": "42dp",
+                  android + "src": "@drawable/orbit_mark",
+                  android + "contentDescription": "Orbit",
+                  android + "scaleType": "fitCenter"
               })
+              mark_file = Path("FCL/src/main/res/drawable/orbit_mark.xml")
+              mark_file.write_text("""<?xml version="1.0" encoding="utf-8"?>
+              <vector xmlns:android="http://schemas.android.com/apk/res/android"
+                  android:width="48dp" android:height="48dp"
+                  android:viewportWidth="48" android:viewportHeight="48">
+                  <path android:fillColor="#00000000" android:strokeColor="#72CFFF"
+                      android:strokeWidth="2.2" android:strokeLineCap="round"
+                      android:pathData="M7,24 C7,14.6 14.6,7 24,7 C33.4,7 41,14.6 41,24 C41,33.4 33.4,41 24,41 C14.6,41 7,33.4 7,24 Z"/>
+                  <path android:fillColor="#00000000" android:strokeColor="#BDEBFF"
+                      android:strokeWidth="2" android:strokeLineCap="round"
+                      android:pathData="M5,17 C13,5 31,4 42,16"/>
+                  <path android:fillColor="#00000000" android:strokeColor="#4AADEB"
+                      android:strokeWidth="2" android:strokeLineCap="round"
+                      android:pathData="M6,31 C17,43 34,42 43,29"/>
+                  <path android:fillColor="#EAF6FF"
+                      android:pathData="M24,18 A6,6 0,1 0,24 30 A6,6 0,1 0,24 18"/>
+              </vector>
+              """)
               words = ET.SubElement(bar, "LinearLayout", {
                   android + "layout_width": "0dp",
                   android + "layout_height": "wrap_content",
