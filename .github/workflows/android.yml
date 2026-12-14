@@ -168,6 +168,7 @@ jobs:
         run: |
           mkdir -p app_pojavlauncher/src/main/java/net/kdt/pojavlaunch
           cp "$GITHUB_WORKSPACE/engine-integration/OrbitWelcomeActivity.java" app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/OrbitWelcomeActivity.java
+          cp "$GITHUB_WORKSPACE/engine-integration/orbit_launcher_icon.xml" app_pojavlauncher/src/main/res/drawable/orbit_launcher_icon.xml
           mkdir -p app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments
           cp "$GITHUB_WORKSPACE/engine-integration/OrbitDashboardFragment.java" app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/OrbitDashboardFragment.java
           python3 - <<'PY'
@@ -182,6 +183,8 @@ jobs:
           app = root.find("application")
           if app is None:
               raise SystemExit("Android application node not found")
+          app.set(android + "icon", "@drawable/orbit_launcher_icon")
+          app.set(android + "roundIcon", "@drawable/orbit_launcher_icon")
           test_activity = next((x for x in app.findall("activity") if x.get(android + "name") == ".TestStorageActivity"), None)
           if test_activity is None:
               raise SystemExit("TestStorageActivity not found")
