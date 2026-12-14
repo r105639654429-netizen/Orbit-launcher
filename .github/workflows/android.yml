@@ -196,13 +196,29 @@ jobs:
               ET.SubElement(intent, "category", {android + "name": "android.intent.category.LAUNCHER"})
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
 
+          # Apply Orbit's midnight / ice-blue palette to engine-owned screens.
+          colors = Path("app_pojavlauncher/src/main/res/values/colors.xml")
+          color_source = colors.read_text()
+          palette = {
+              "#181818": "#080C16",
+              "#464646": "#111B2B",
+              "#242424": "#080C16",
+              "#232323": "#0F1929",
+              "#FFFFFF": "#EFF7FF",
+              "#B2B2B2": "#859AB3",
+              "#9649b8": "#4CB2EB",
+          }
+          for old_color, new_color in palette.items():
+              color_source = color_source.replace(old_color, new_color)
+          colors.write_text(color_source)
+
           # Replace the stock launcher landing fragment with the Orbit-owned dashboard.
           launcher = Path("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/LauncherActivity.java")
           source = launcher.read_text()
           import_line = "import net.kdt.pojavlaunch.fragments.MainMenuFragment;"
           if import_line not in source:
               raise SystemExit("MainMenuFragment import not found in LauncherActivity")
-          source = source.replace(import_line, import_line + "\\nimport net.kdt.pojavlaunch.fragments.OrbitDashboardFragment;", 1)
+          source = source.replace(import_line, import_line + chr(10) + "import net.kdt.pojavlaunch.fragments.OrbitDashboardFragment;", 1)
           source = source.replace(
               "f instanceof MainMenuFragment",
               "(f instanceof MainMenuFragment || f instanceof OrbitDashboardFragment)"
