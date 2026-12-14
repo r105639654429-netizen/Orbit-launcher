@@ -150,6 +150,50 @@ jobs:
           select.write_text(source)
           PY
 
+      - name: Unlock mod-loader profiles for offline accounts
+        working-directory: engine/Amethyst-Android
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          base = Path("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments")
+          profile_types = base / "ProfileTypeSelectFragment.java"
+          source = profile_types.read_text()
+          old = """    private void tryInstall(Class<? extends Fragment> fragmentClass, String tag){
+                  if(!hasOnlineProfile()){
+                      hasNoOnlineProfileDialog(requireActivity());
+                  } else {
+                      Tools.swapFragment(requireActivity(), fragmentClass, tag, null);
+                  }
+              }"""
+          new = """    private void tryInstall(Class<? extends Fragment> fragmentClass, String tag){
+                  Tools.swapFragment(requireActivity(), fragmentClass, tag, null);
+              }"""
+          if old not in source:
+              raise SystemExit("Offline account mod-loader restriction was not found in ProfileTypeSelectFragment")
+          source = source.replace(old, new, 1)
+          profile_types.write_text(source)
+
+          main_menu = base / "MainMenuFragment.java"
+          source = main_menu.read_text()
+          old = """        if (hasOnlineProfile()) {
+                  mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation(false));
+                  mInstallJarButton.setOnLongClickListener(v -> {
+                      runInstallerWithConfirmation(true);
+                      return true;
+                  });
+              } else mInstallJarButton.setOnClickListener(v -> hasNoOnlineProfileDialog(requireActivity()));"""
+          new = """        mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation(false));
+              mInstallJarButton.setOnLongClickListener(v -> {
+                  runInstallerWithConfirmation(true);
+                  return true;
+              });"""
+          if old not in source:
+              raise SystemExit("Offline account JAR-installer restriction was not found in MainMenuFragment")
+          source = source.replace(old, new, 1)
+          main_menu.write_text(source)
+          PY
+
       - name: Allow local accounts to download Minecraft versions when online
         working-directory: engine/Amethyst-Android
         run: |
