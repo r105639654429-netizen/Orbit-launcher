@@ -95,7 +95,7 @@ public final class OrbitDashboardFragment extends Fragment {
         root.addView(section, sectionLp);
 
         addAction(root, "01", "CONTAS", "Adicionar conta Microsoft ou perfil local",
-                () -> open(SelectAuthFragment.class, SelectAuthFragment.TAG));
+                () -> open(OrbitAccountFragment.class, OrbitAccountFragment.TAG));
         addAction(root, "02", "CONTROLES PERSONALIZADOS", "Editar botões, posições e layout de toque",
                 () -> startActivity(new android.content.Intent(requireContext(), CustomControlsActivity.class)));
         addAction(root, "03", "CONFIGURAÇÕES", "Memória, renderizador, Java e preferências",
