@@ -176,6 +176,16 @@ jobs:
           mkdir -p app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments
           cp "$GITHUB_WORKSPACE/engine-integration/OrbitDashboardFragment.java" app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/OrbitDashboardFragment.java
           cp "$GITHUB_WORKSPACE/engine-integration/OrbitAccountFragment.java" app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/OrbitAccountFragment.java
+          # Replace the upstream account chooser entirely with Orbit's account UI.
+          cat > app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/SelectAuthFragment.java <<'JAVA'
+          package net.kdt.pojavlaunch.fragments;
+
+          /** Compatibility entry point: all account selection now uses Orbit's own screen. */
+          public final class SelectAuthFragment extends OrbitAccountFragment {
+              public static final String TAG = "AUTH_SELECT_FRAGMENT";
+              public SelectAuthFragment() { super(); }
+          }
+          JAVA
           python3 - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
