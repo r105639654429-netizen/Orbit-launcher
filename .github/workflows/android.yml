@@ -168,6 +168,8 @@ jobs:
         run: |
           mkdir -p app_pojavlauncher/src/main/java/net/kdt/pojavlaunch
           cp "$GITHUB_WORKSPACE/engine-integration/OrbitWelcomeActivity.java" app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/OrbitWelcomeActivity.java
+          mkdir -p app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments
+          cp "$GITHUB_WORKSPACE/engine-integration/OrbitDashboardFragment.java" app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/OrbitDashboardFragment.java
           python3 - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
@@ -193,6 +195,34 @@ jobs:
               ET.SubElement(intent, "action", {android + "name": "android.intent.action.MAIN"})
               ET.SubElement(intent, "category", {android + "name": "android.intent.category.LAUNCHER"})
           tree.write(manifest, encoding="utf-8", xml_declaration=True)
+
+          # Replace the stock launcher landing fragment with the Orbit-owned dashboard.
+          launcher = Path("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/LauncherActivity.java")
+          source = launcher.read_text()
+          import_line = "import net.kdt.pojavlaunch.fragments.MainMenuFragment;"
+          if import_line not in source:
+              raise SystemExit("MainMenuFragment import not found in LauncherActivity")
+          source = source.replace(import_line, import_line + "\\nimport net.kdt.pojavlaunch.fragments.OrbitDashboardFragment;", 1)
+          source = source.replace(
+              "f instanceof MainMenuFragment",
+              "(f instanceof MainMenuFragment || f instanceof OrbitDashboardFragment)"
+          )
+          source = source.replace(
+              "if(!(fragment instanceof MainMenuFragment)) return false;",
+              "if(!(fragment instanceof MainMenuFragment) && !(fragment instanceof OrbitDashboardFragment)) return false;"
+          )
+          source = source.replace(
+              "if(fragment instanceof MainMenuFragment){",
+              "if(fragment instanceof MainMenuFragment || fragment instanceof OrbitDashboardFragment){"
+          )
+          root_old = '.add(R.id.container_fragment, MainMenuFragment.class, null, "ROOT")'
+          root_new = '.add(R.id.container_fragment, OrbitDashboardFragment.class, null, "ROOT")'
+          if root_old not in source:
+              raise SystemExit("Launcher root fragment pattern not found")
+          source = source.replace(root_old, root_new, 1)
+          if "OrbitDashboardFragment" not in source:
+              raise SystemExit("Orbit dashboard integration was not applied")
+          launcher.write_text(source)
           PY
 
       - name: Build Android launcher engine
