@@ -211,7 +211,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: orbit-launcher-arm64-debug
-          path: dist/Orbit-Launcher-integrated-debug.apk
+          path: dist/Orbit-Launcher-arm64.apk
           if-no-files-found: error
           retention-days: 14
 
