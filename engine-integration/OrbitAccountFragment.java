@@ -26,7 +26,7 @@ import java.io.File;
 import java.util.regex.Pattern;
 
 /** Orbit's original account hub. Authentication providers remain handled by the engine. */
-public final class OrbitAccountFragment extends Fragment {
+public class OrbitAccountFragment extends Fragment {
     public static final String TAG = "ORBIT_ACCOUNT_HUB";
     private static final int BG = Color.rgb(7, 12, 22);
     private static final int PANEL = Color.rgb(15, 25, 41);
