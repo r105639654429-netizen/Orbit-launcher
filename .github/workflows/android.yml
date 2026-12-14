@@ -161,8 +161,8 @@ jobs:
           profile_types = base / "ProfileTypeSelectFragment.java"
           source = profile_types.read_text()
           source, count = re.subn(
-              r"    private void tryInstall\\(Class<\\? extends Fragment> fragmentClass, String tag\\)\\s*\\{.*?\\n    \\}",
-              "    private void tryInstall(Class<? extends Fragment> fragmentClass, String tag){\\n        Tools.swapFragment(requireActivity(), fragmentClass, tag, null);\\n    }",
+              r"    private void tryInstall\(Class<\? extends Fragment> fragmentClass, String tag\)\s*\{.*?\n    \}",
+              "    private void tryInstall(Class<? extends Fragment> fragmentClass, String tag){\n        Tools.swapFragment(requireActivity(), fragmentClass, tag, null);\n    }",
               source, count=1, flags=re.S
           )
           if count != 1:
@@ -172,8 +172,8 @@ jobs:
           main_menu = base / "MainMenuFragment.java"
           source = main_menu.read_text()
           source, count = re.subn(
-              r"        if \\(hasOnlineProfile\\) \\{.*?\\} else mInstallJarButton\\.setOnClickListener\\(v -> hasNoOnlineProfileDialog\\(requireActivity\\(\\)\\)\\);",
-              "        mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation(false));\\n        mInstallJarButton.setOnLongClickListener(v -> {\\n            runInstallerWithConfirmation(true);\\n            return true;\\n        });",
+              r"        if \(hasOnlineProfile\(\)\) \{.*?\} else mInstallJarButton\.setOnClickListener\(v -> hasNoOnlineProfileDialog\(requireActivity\(\)\)\);",
+              "        mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation(false));\n        mInstallJarButton.setOnLongClickListener(v -> {\n            runInstallerWithConfirmation(true);\n            return true;\n        });",
               source, count=1, flags=re.S
           )
           if count != 1:
