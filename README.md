@@ -22,7 +22,7 @@ O APK integrado é o único candidato para instalação no Galaxy A05. Não inst
 
 ## Próximas etapas
 
-1. Completar a interface Orbit para substituir progressivamente as telas nativas do backend.
+1. Continuar substituindo telas secundárias do backend por telas Orbit, mantendo os fluxos internos de autenticação e inicialização.
 2. Ligar as telas Orbit de conta, versões, configurações e controles diretamente às APIs internas do backend.
 3. Testar o APK em dispositivo ARM64 real, incluindo login, conta local, instalação de versões e inicialização do jogo.
 4. Manter as licenças e os avisos de todos os componentes de terceiros.
