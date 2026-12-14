@@ -478,6 +478,41 @@ jobs:
           )
           layout.write_text(layout_data)
           print("Orbit branding and card styling applied to the actual FCL home controls.")
+          # Carry the same styling into the real account, custom-controls and settings pages.
+          themed_layouts = (
+              "ui_account.xml",
+              "ui_controller.xml",
+              "ui_setting.xml",
+              "ui_download.xml",
+              "ui_manage.xml",
+              "ui_version.xml",
+          )
+          for name in themed_layouts:
+              file = Path("FCL/src/main/res/layout") / name
+              data = file.read_text()
+              # The page roots remain native FCL layouts; a subtle midnight surface is applied.
+              if 'android:background=' not in data.split(">", 1)[0]:
+                  data = data.replace(
+                      'android:layout_height="match_parent"',
+                      'android:layout_height="match_parent" android:background="#080F1B"',
+                      1
+                  )
+              file.write_text(data)
+
+          # Account rows and setting cards use the same Orbit panel while retaining original click handlers.
+          for name in ("item_account.xml", "item_launcher_setting_button.xml"):
+              file = Path("FCL/src/main/res/layout") / name
+              data = file.read_text()
+              data = data.replace(
+                  'android:background="@drawable/bg_container_white"',
+                  'android:background="@drawable/orbit_card_panel"'
+              )
+              data = data.replace(
+                  'android:background="@drawable/bg_item_rounded"',
+                  'android:background="@drawable/orbit_card_panel"'
+              )
+              file.write_text(data)
+          print("Orbit styling applied to home, accounts, custom controls and settings pages.")
           PY
 
       - name: Build Orbit FCL-based launcher
