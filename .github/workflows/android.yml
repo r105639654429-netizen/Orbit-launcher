@@ -175,6 +175,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/engine-integration/orbit_launcher_icon.xml" app_pojavlauncher/src/main/res/drawable/orbit_launcher_icon.xml
           mkdir -p app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments
           cp "$GITHUB_WORKSPACE/engine-integration/OrbitDashboardFragment.java" app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/OrbitDashboardFragment.java
+          cp "$GITHUB_WORKSPACE/engine-integration/OrbitAccountFragment.java" app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/fragments/OrbitAccountFragment.java
           python3 - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
