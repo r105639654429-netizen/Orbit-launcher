@@ -198,6 +198,21 @@ jobs:
           path.write_text(source)
           PY
 
+      - name: Optimize JVM startup memory allocation
+        working-directory: engine/Amethyst-Android
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/utils/JREUtils.java")
+          source = path.read_text()
+          old = '        userArgs.add("-Xms" + LauncherPreferences.PREF_RAM_ALLOCATION + "M");'
+          new = '        int initialHeap = Math.max(128, Math.min(512, LauncherPreferences.PREF_RAM_ALLOCATION / 4));\\n        userArgs.add("-Xms" + initialHeap + "M");'
+          if source.count(old) != 1:
+              raise SystemExit("Expected JVM initial-heap configuration was not found exactly once")
+          source = source.replace(old, new, 1)
+          path.write_text(source)
+          PY
+
       - name: Add the Orbit welcome screen to the Amethyst engine
         working-directory: engine/Amethyst-Android
         run: |
