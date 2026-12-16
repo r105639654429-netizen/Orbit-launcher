@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'orbit-boost/**'
+      - '.github/workflows/orbit-boost.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +19,7 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.14.3'
+          gradle-version: '9.2.1'
       - name: Build remapped Fabric mod
         working-directory: orbit-boost
         run: gradle --no-daemon clean build
@@ -29,6 +30,8 @@ jobs:
           test -n "$JAR"
           jar tf "$JAR" | grep -q 'fabric.mod.json'
           jar tf "$JAR" | grep -q 'orbit_boost.mixins.json'
+          jar tf "$JAR" | grep -q 'com/orbit/boost/OrbitBoostClient.class'
+          jar tf "$JAR" | grep -q 'com/orbit/boost/mixin/ParticleEngineMixin.class'
           echo "Built $JAR"
       - uses: actions/upload-artifact@v4
         with:
