@@ -3,6 +3,6 @@
   "package": "com.orbit.boost.mixin",
   "compatibilityLevel": "JAVA_21",
   "refmap": "orbit_boost.refmap.json",
-  "client": ["ParticleEngineMixin"],
+  "client": ["ParticleEngineMixin", "EntityRenderLimitMixin", "LevelRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }
