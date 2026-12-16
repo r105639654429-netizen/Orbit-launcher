@@ -3,7 +3,7 @@
   "id": "orbit_boost",
   "version": "${version}",
   "name": "Orbit Boost",
-  "description": "Client-side performance helper: limits excessive particle creation to reduce CPU and rendering load.",
+  "description": "Client-side performance helper with configurable particle and entity render limits.",
   "authors": ["Orbit Project"],
   "license": "MIT",
   "environment": "client",
