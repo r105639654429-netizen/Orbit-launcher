@@ -2,6 +2,7 @@
   "required": true,
   "package": "com.orbit.boost.mixin",
   "compatibilityLevel": "JAVA_21",
+  "refmap": "orbit_boost.refmap.json",
   "client": ["ParticleEngineMixin"],
   "injectors": { "defaultRequire": 1 }
 }
